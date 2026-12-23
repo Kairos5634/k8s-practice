@@ -1,0 +1,33 @@
+#StorageClass
+#Installing Rancher's local-path provisioner for practice
+kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.31/deploy/local-path-storage.yaml
+kubectl get storageclass     # shows local-path
+
+#As provisioner will create pv on its own, we don't need to write it, that's why we installed provisioner in above step
+#sc.yml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dynamic-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 500Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sc-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.28
+      volumeMounts:
+        - name: data
+          mountPath: /usr/share/nginx/html
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: dynamic-pvc

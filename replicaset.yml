@@ -1,0 +1,49 @@
+#ReplicaSet {withmultiple pods}
+#pod.yml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-dev
+  labels: {app: nginx, env: dev}
+spec:
+  containers:
+    - {name: nginx, image: nginx:latest}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-qa
+  labels: {app: nginx, env: qa}
+spec:
+  containers:
+    - {name: nginx, image: nginx:latest}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-prod
+  labels: {app: nginx, env: prod}
+spec:
+  containers:
+    - {name: nginx, image: nginx:latest}
+
+#rs.yml
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: nginx-rs
+spec:
+  replicas: 4
+  selector:
+    matchExpressions:
+      - {key: app, operator: In, values: [nginx]}
+      - {key: env, operator: In, values: [dev, qa]}
+  template:
+    metadata:
+      labels:
+        app: nginx
+        env: dev        # must satisfy the selector
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
